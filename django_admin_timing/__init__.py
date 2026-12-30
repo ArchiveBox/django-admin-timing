@@ -12,7 +12,7 @@ QUERY_FLAG = "_admin_timing"
 
 
 def _read_schedstat(path: Path = Path("/proc/thread-self/schedstat")) -> tuple[int, int] | None:
-    """Read the current thread's cumulative time runnable but not executing."""
+    # Read the current thread's cumulative time runnable but not executing.
     try:
         cpu_ns, runnable_ns, slices = map(int, path.read_text(encoding="ascii").split())
     except (OSError, ValueError):
@@ -30,6 +30,12 @@ def _runnable_metric(phase: str, before: tuple[int, int] | None, after: tuple[in
 
 
 def timed_admin_view(view):
+    """Decorate an admin view method to measure how long Django takes to prepare and render its page.
+
+    For a staff GET request with `?_admin_timing=1`, the decorator removes the timing flag before Django applies
+    list filters. When rendering finishes, it adds both durations in milliseconds to that response's `Server-Timing` header.
+    """
+
     @wraps(view)
     def measured(self, request, *args, **kwargs):
         eligible = request.method == "GET" and request.user.is_active and request.user.is_staff

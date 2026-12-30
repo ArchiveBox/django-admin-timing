@@ -52,3 +52,16 @@ Timing is off by default. Timed pages report durations in the `Server-Timing` re
 ![A curl request enables timing on the Add group form with a request header](docs/images/add.png)
 
 [Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) · django-debug-toolbar ([PyPI](https://pypi.org/project/django-debug-toolbar/), [GitHub](https://github.com/django-commons/django-debug-toolbar))
+
+## API Reference
+
+### `timed_admin_view`
+
+[`from django_admin_timing import timed_admin_view`](django_admin_timing/__init__.py#L32)
+
+Decorate an admin view method to measure how long Django takes to prepare and render its page.
+
+For a staff GET request with `?_admin_timing=1`, the decorator removes the timing flag before Django applies
+list filters. When rendering finishes, it adds both durations in milliseconds to that response's `Server-Timing` header.
+
+`timed_admin_view(view)`
