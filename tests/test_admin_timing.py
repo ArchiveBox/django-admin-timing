@@ -80,6 +80,14 @@ def test_nonstaff_timing_query_never_emits_metrics(client, django_user_model, is
     assert "Server-Timing" not in response
 
 
+def test_embedded_list_is_part_of_the_parent_timing(admin_client, settings):
+    settings.ADMIN_TIMING_EXCLUDE_QUERY = {"_popup": "1"}
+    response = admin_client.get(PATH, {"_popup": "1"}, HTTP_X_ADMIN_TIMING="1")
+    assert response.status_code == 200
+    assert "Server-Timing" not in response
+    assert_metrics(admin_client.get(PATH, HTTP_X_ADMIN_TIMING="1"))
+
+
 def test_runnable_counter_omits_unknown_and_nonmatching_samples(tmp_path):
     from django_admin_timing import _read_schedstat, _runnable_metric
 

@@ -34,6 +34,7 @@
 
    - Alternative request header · `X-Admin-Timing: 1`
    - Custom header in `settings.py` · `ADMIN_TIMING_HEADER = "X-Django-Admin-Timing"`
+   - Skip popup requests in `settings.py` · `ADMIN_TIMING_EXCLUDE_QUERY = {"_popup": "1"}`
    - Custom admin methods · `@timed_admin_view`
 
 ```mermaid
@@ -50,4 +51,4 @@ Timing is off by default. Timed pages report durations in the `Server-Timing` re
 
 ![A curl request enables timing on the Add group form with a request header](docs/images/add.png)
 
-[Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) · [ArchiveBox admin timing](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/core/admin_timing.py) · django-debug-toolbar ([PyPI](https://pypi.org/project/django-debug-toolbar/), [GitHub](https://github.com/django-commons/django-debug-toolbar))
+[Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) · django-debug-toolbar ([PyPI](https://pypi.org/project/django-debug-toolbar/), [GitHub](https://github.com/django-commons/django-debug-toolbar))

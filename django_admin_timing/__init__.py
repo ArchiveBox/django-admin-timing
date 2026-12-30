@@ -33,7 +33,10 @@ def timed_admin_view(view):
     @wraps(view)
     def measured(self, request, *args, **kwargs):
         eligible = request.method == "GET" and request.user.is_active and request.user.is_staff
-        if not eligible:
+        # An embedded view can be rendered as part of another timed response.
+        # Its work is already included in the parent page's render duration.
+        excluded = getattr(settings, "ADMIN_TIMING_EXCLUDE_QUERY", {})
+        if not eligible or any(request.GET.get(key) == value for key, value in excluded.items()):
             return view(self, request, *args, **kwargs)
         query_enabled = request.GET.get(QUERY_FLAG) == "1"
         if QUERY_FLAG in request.GET:
