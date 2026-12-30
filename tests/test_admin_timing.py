@@ -5,6 +5,7 @@ from http.cookiejar import MozillaCookieJar
 from pathlib import Path
 from secrets import token_urlsafe
 
+import pytest
 import requests
 
 PATH = "/admin/auth/group/"
@@ -65,3 +66,38 @@ def test_admin_filters(admin_client, settings):
     assert query.wsgi_request.get_full_path() == PATH + "?q=admin"
     assert query.context_data["admin_timing_clean_url"] == PATH + "?q=admin"
     assert "Server-Timing" not in admin_client.post(PATH + "add/", {"name": ""}, headers={"X-Django-Admin-Timing": "1"})
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("is_authenticated", (False, True))
+def test_nonstaff_timing_query_never_emits_metrics(client, django_user_model, is_authenticated):
+    if is_authenticated:
+        password = token_urlsafe()
+        user = django_user_model.objects.create_user(username="nonadmin-query-timing", password=password)
+        assert client.login(username=user.username, password=password)
+    response = client.get(PATH, query_params={"_admin_timing": "1"})
+    assert response.status_code == 302
+    assert "Server-Timing" not in response
+
+
+def test_runnable_counter_omits_unknown_and_nonmatching_samples(tmp_path):
+    from django_admin_timing import _read_schedstat, _runnable_metric
+
+    source = tmp_path / "schedstat"
+    assert _read_schedstat(source) is None
+    for unavailable in (b"not a counter", b"1 2", b"1 -1 2", b"1 2 3 4", b"1 \xff 2", b"1 18446744073709551616 2"):
+        source.write_bytes(unavailable)
+        assert _read_schedstat(source) is None
+
+    source.write_text("12345678 0 1\n")
+    before = _read_schedstat(source)
+    assert before is not None
+    assert _runnable_metric("prepare", before, before) is None
+    source.write_text("42745678 368130000 67\n")
+    after = _read_schedstat(source)
+    assert after is not None
+    assert _runnable_metric("prepare", before, after) == "admin_prepare_runnable;dur=368.1"
+    assert _runnable_metric("render", before, after) == "admin_render_runnable;dur=368.1"
+    assert _runnable_metric("render", before, (after[0] + 1, after[1])) is None
+    assert _runnable_metric("render", after, before) is None
+    assert _runnable_metric("render", None, after) is None
