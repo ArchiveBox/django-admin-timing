@@ -55,9 +55,21 @@ Timing is off by default. Timed pages report durations in the `Server-Timing` re
 
 ## API Reference
 
+[`Server-Timing`](#server-timing) · [`timed_admin_view`](#timed_admin_view)
+
+### `Server-Timing`
+
+Request a decorated admin page with `?_admin_timing=1` or the header `X-Admin-Timing: 1`.
+Set `ADMIN_TIMING_HEADER` to use a different request header.
+
+For an active staff member, the [decorator](django_admin_timing/__init__.py) measures the view
+and the template separately. Inspect the response in the browser’s Network panel.
+`admin_prepare` and `admin_render` give elapsed milliseconds for this request.
+The matching `_cpu` entries show how much of that time the thread spent on the CPU.
+
 ### `timed_admin_view`
 
-[`from django_admin_timing import timed_admin_view`](django_admin_timing/__init__.py#L32)
+[`from django_admin_timing import timed_admin_view`](django_admin_timing/__init__.py#L41)
 
 Decorate an admin view method to measure how long Django takes to prepare and render its page.
 
