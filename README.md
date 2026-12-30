@@ -4,47 +4,50 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-⏱️ A slow admin page can spend time looking up records or turning them into HTML. Your browser’s Network panel shows the overall wait. Use this package when you need to know which part of Django to investigate first.
-
-On the admin **Groups** page below, Django spent 1.6 ms preparing the page and 2.2 ms rendering it. The numbers appear in `Server-Timing`, a response header your browser receives alongside the page.
+⏱️ Measure how long Django spends preparing an admin page and rendering its HTML. When a page loads slowly, compare the two durations to decide whether to investigate the view that gathers the data or the template that displays it.
 
 ![The Groups list request with timing enabled and the two durations in the response headers](docs/images/changelist.png)
 
-```sh
-uv add git+https://github.com/ArchiveBox/django-admin-timing.git
-```
+1. **Install**
+
+   ```sh
+   uv add git+https://github.com/ArchiveBox/django-admin-timing.git
+   ```
+
+2. **`admin.py`**
+
+   ```python
+   from django.contrib import admin
+   from django_admin_timing import timed_admin_view
+
+
+   class TimedAdmin(admin.ModelAdmin):
+       changelist_view = timed_admin_view(admin.ModelAdmin.changelist_view)
+       add_view = timed_admin_view(admin.ModelAdmin.add_view)
+   ```
+
+3. **Signed-in staff request**
+
+   ```http
+   GET /admin/auth/group/?_admin_timing=1 HTTP/1.1
+   ```
+
+   - Alternative request header · `X-Admin-Timing: 1`
+   - Custom header in `settings.py` · `ADMIN_TIMING_HEADER = "X-Django-Admin-Timing"`
+   - Custom admin methods · `@timed_admin_view`
 
 ```mermaid
 flowchart LR
     A["Staff request"] --> B["Prepare view"] --> C["Render template"] --> D["Server-Timing header"]
 ```
 
-A Django **view** is the function that answers a request. In your app’s `admin.py`, wrap the views for listing groups and adding a group. This keeps Django’s existing group editor and adds timing to those two pages.
-
-```python
-from django.contrib import admin
-from django.contrib.auth.admin import GroupAdmin
-from django.contrib.auth.models import Group
-from django_admin_timing import timed_admin_view
-
-
-class TimedGroupAdmin(GroupAdmin):
-    changelist_view = timed_admin_view(GroupAdmin.changelist_view)
-    add_view = timed_admin_view(GroupAdmin.add_view)
-
-
-admin.site.unregister(Group)
-admin.site.register(Group, TimedGroupAdmin)
-```
-
-Sign in as an active staff member with access to Groups. Open the browser’s Network panel, visit `/admin/auth/group/` and inspect the response headers for the page. Timing is off by default.
+Timing is off by default. Timed pages report durations in the `Server-Timing` response header, visible in the browser’s Network panel.
 
 ![An ordinary signed-in Groups request returns the standard Django response headers](docs/images/plain.png)
 
-Add `?_admin_timing=1` to the URL for a single measurement. To measure a page while keeping the URL unchanged, send the `X-Admin-Timing` request header with value `1`. Here the add form takes 0.9 ms to prepare and 3.7 ms to render.
+- `admin_prepare` measures the view and `admin_render` measures template rendering, both in milliseconds.
+- `_cpu` shows time spent executing. On Linux, `_runnable` shows how long the thread waited for CPU access when the system reports it.
 
 ![A curl request enables timing on the Add group form with a request header](docs/images/add.png)
 
-Compare `admin_prepare` with `admin_render` in milliseconds. The `_cpu` numbers show how much of each interval the thread spent executing. On Linux, `_runnable` shows time waiting for CPU access when the system reports it. Use `ADMIN_TIMING_HEADER` in `settings.py` to change the request header name.
-
-For a breakdown of individual database queries, see [Django Debug Toolbar on PyPI](https://pypi.org/project/django-debug-toolbar/) and [GitHub](https://github.com/django-commons/django-debug-toolbar). [MDN explains the response header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing), and [ArchiveBox’s admin timing code](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/core/admin_timing.py) shows how an application chooses which requests to measure.
+[Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) · [ArchiveBox admin timing](https://github.com/ArchiveBox/ArchiveBox/blob/dev/archivebox/core/admin_timing.py) · django-debug-toolbar ([PyPI](https://pypi.org/project/django-debug-toolbar/), [GitHub](https://github.com/django-commons/django-debug-toolbar))
