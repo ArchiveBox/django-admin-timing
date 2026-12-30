@@ -22,12 +22,18 @@ capture() {
         kill -0 "$term"
         sleep 0.05
     done
-    grep -aq "Server-Timing:" "$name.log"
+    if [[ "$name" == plain ]]; then
+        grep -aq '200 OK' "$name.log"
+        if grep -aq 'Server-Timing:' "$name.log"; then exit 1; fi
+    else
+        grep -aq 'Server-Timing:' "$name.log"
+    fi
     if grep -aiq 'Set-Cookie:' "$name.log"; then exit 1; fi
     import -window "$window" "$out/$name.png"
     xdotool type --delay 2 'exit'
     xdotool key Return
     wait "$term"
 }
+capture plain "$url"
 capture changelist "'${url}?_admin_timing=1'"
 capture add "-H 'X-Admin-Timing: 1' ${url}add/"
