@@ -6,7 +6,7 @@
 
 ⏱️ Measure how long Django spends preparing an admin page and rendering its HTML. When a page loads slowly, compare the two durations to decide whether to investigate the view that gathers the data or the template that displays it.
 
-![The Groups list request with timing enabled and the two durations in the response headers](docs/images/changelist.png)
+![The Groups list request with timing enabled and the two durations in the response headers](https://raw.githubusercontent.com/ArchiveBox/django-admin-timing/main/docs/images/changelist.png)
 
 1. **Install**
 
@@ -44,12 +44,12 @@ flowchart LR
 
 Timing is off by default. Timed pages report durations in the `Server-Timing` response header, visible in the browser’s Network panel.
 
-![An ordinary signed-in Groups request returns the standard Django response headers](docs/images/plain.png)
+![An ordinary signed-in Groups request returns the standard Django response headers](https://raw.githubusercontent.com/ArchiveBox/django-admin-timing/main/docs/images/plain.png)
 
 - `admin_prepare` measures the view and `admin_render` measures template rendering, both in milliseconds.
 - `_cpu` shows time spent executing. On Linux, `_runnable` shows how long the thread waited for CPU access when the system reports it.
 
-![A curl request enables timing on the Add group form with a request header](docs/images/add.png)
+![A curl request enables timing on the Add group form with a request header](https://raw.githubusercontent.com/ArchiveBox/django-admin-timing/main/docs/images/add.png)
 
 [Server-Timing](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server-Timing) · django-debug-toolbar ([PyPI](https://pypi.org/project/django-debug-toolbar/), [GitHub](https://github.com/django-commons/django-debug-toolbar))
 
@@ -62,14 +62,14 @@ Timing is off by default. Timed pages report durations in the `Server-Timing` re
 Request a decorated admin page with `?_admin_timing=1` or the header `X-Admin-Timing: 1`.
 Set `ADMIN_TIMING_HEADER` to use a different request header.
 
-For an active staff member, the [decorator](django_admin_timing/__init__.py) measures the view
+For an active staff member, the [decorator](https://github.com/ArchiveBox/django-admin-timing/blob/main/django_admin_timing/__init__.py) measures the view
 and the template separately. Inspect the response in the browser’s Network panel.
 `admin_prepare` and `admin_render` give elapsed milliseconds for this request.
 The matching `_cpu` entries show how much of that time the thread spent on the CPU.
 
 ### `timed_admin_view`
 
-[`from django_admin_timing import timed_admin_view`](django_admin_timing/__init__.py#L41)
+[`from django_admin_timing import timed_admin_view`](https://github.com/ArchiveBox/django-admin-timing/blob/main/django_admin_timing/__init__.py#L41)
 
 Decorate an admin view method to measure how long Django takes to prepare and render its page.
 
