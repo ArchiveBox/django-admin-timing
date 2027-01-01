@@ -77,6 +77,10 @@ private, no-store`.
 
 [`from django_admin_timing import timed_admin_view`](https://github.com/ArchiveBox/django-admin-timing/blob/main/django_admin_timing/__init__.py#L43)
 
+```text
+def timed_admin_view(view): ...
+```
+
 - Apply `@timed_admin_view` to a custom admin method or wrap an inherited method as above.
 - The decorator measures successful GET requests and removes `_admin_timing` before Django applies list
   filters. The template can link back to `admin_timing_clean_url` to repeat the same query with ordinary
@@ -88,5 +92,3 @@ Optional `settings.py` overrides
 ADMIN_TIMING_HEADER = "X-Django-Admin-Timing"
 ADMIN_TIMING_EXCLUDE_QUERY = {"_popup": "1"}
 ```
-
-`timed_admin_view(view)`
