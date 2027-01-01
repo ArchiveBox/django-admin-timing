@@ -70,14 +70,17 @@ flowchart LR
 | `admin_prepare_cpu`, `admin_render_cpu` | CPU time used by the thread in each phase |
 | `admin_prepare_runnable`, `admin_render_runnable` | Time waiting for a CPU, when Linux reports a measurable wait |
 
-Django appends these measurements to existing `Server-Timing` entries. Timed responses use `Cache-Control: private, no-store`.
+Django appends these measurements to existing `Server-Timing` entries. Timed responses use `Cache-Control:
+private, no-store`.
 
 ### `timed_admin_view`
 
-[`from django_admin_timing import timed_admin_view`](https://github.com/ArchiveBox/django-admin-timing/blob/main/django_admin_timing/__init__.py#L41)
+[`from django_admin_timing import timed_admin_view`](https://github.com/ArchiveBox/django-admin-timing/blob/main/django_admin_timing/__init__.py#L43)
 
 - Apply `@timed_admin_view` to a custom admin method or wrap an inherited method as above.
-- The decorator measures successful GET requests and removes `_admin_timing` before Django applies list filters. The template can link back to `admin_timing_clean_url` to repeat the same query with ordinary headers.
+- The decorator measures successful GET requests and removes `_admin_timing` before Django applies list
+  filters. The template can link back to `admin_timing_clean_url` to repeat the same query with ordinary
+  headers.
 
 Optional `settings.py` overrides
 
@@ -85,3 +88,5 @@ Optional `settings.py` overrides
 ADMIN_TIMING_HEADER = "X-Django-Admin-Timing"
 ADMIN_TIMING_EXCLUDE_QUERY = {"_popup": "1"}
 ```
+
+`timed_admin_view(view)`

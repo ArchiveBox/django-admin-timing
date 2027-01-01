@@ -1,12 +1,14 @@
 """### `Server-Timing`
 
-Request a decorated admin page with `?_admin_timing=1` or the header `X-Admin-Timing: 1`.
-Set `ADMIN_TIMING_HEADER` to use a different request header.
+| Metric | What it measures in milliseconds |
+|---|---|
+| `admin_prepare` | Time until the view returns a template response |
+| `admin_render` | Time to render that response, including any queries the template triggers |
+| `admin_prepare_cpu`, `admin_render_cpu` | CPU time used by the thread in each phase |
+| `admin_prepare_runnable`, `admin_render_runnable` | Time waiting for a CPU, when Linux reports a measurable wait |
 
-For an active staff member, the [decorator](django_admin_timing/__init__.py) measures the view
-and the template separately. Inspect the response in the browser’s Network panel.
-`admin_prepare` and `admin_render` give elapsed milliseconds for this request.
-The matching `_cpu` entries show how much of that time the thread spent on the CPU.
+Django appends these measurements to existing `Server-Timing` entries. Timed responses use `Cache-Control:
+private, no-store`.
 """
 
 from functools import wraps
@@ -39,10 +41,17 @@ def _runnable_metric(phase: str, before: tuple[int, int] | None, after: tuple[in
 
 
 def timed_admin_view(view):
-    """Decorate an admin view method to measure how long Django takes to prepare and render its page.
+    """- Apply `@timed_admin_view` to a custom admin method or wrap an inherited method as above.
+    - The decorator measures successful GET requests and removes `_admin_timing` before Django applies list
+      filters. The template can link back to `admin_timing_clean_url` to repeat the same query with ordinary
+      headers.
 
-    For a staff GET request with `?_admin_timing=1`, the decorator removes the timing flag before Django applies
-    list filters. When rendering finishes, it adds both durations in milliseconds to that response's `Server-Timing` header.
+    Optional `settings.py` overrides
+
+    ```python
+    ADMIN_TIMING_HEADER = "X-Django-Admin-Timing"
+    ADMIN_TIMING_EXCLUDE_QUERY = {"_popup": "1"}
+    ```
     """
 
     @wraps(view)
