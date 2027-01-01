@@ -77,7 +77,7 @@ private, no-store`.
 
 [`from django_admin_timing import timed_admin_view`](https://github.com/ArchiveBox/django-admin-timing/blob/main/django_admin_timing/__init__.py#L43)
 
-```text
+```python
 def timed_admin_view(view): ...
 ```
 
