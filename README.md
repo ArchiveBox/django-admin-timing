@@ -4,11 +4,12 @@
 ![Django 5.2+](https://img.shields.io/badge/Django-5.2%2B-0C4B33?logo=django&logoColor=white)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-306998?logo=python&logoColor=white)
 
-⏱️ **Find out why a Django admin page is slow.** Time a single page load and see how long Django spent gathering data and turning it into HTML. The results appear in your browser’s Network panel.
+⏱️ **Find out what slows down a Django admin page.**
 
-- **Compare a search with the full list.** Keep the same filters and sort order when you turn timing on.
-- **Check CPU use.** Compare elapsed time with time on the CPU for each part of the request.
-- **Choose which pages to measure.** Active staff can request timings on a list, an edit form or a custom admin page.
+- Measure page loads from the browser’s Network panel.
+- Compare time spent preparing data and rendering the page.
+- Check CPU time against total load time.
+- Time individual searches, filtered lists and edit forms.
 
 ![The Groups list request with timing enabled and the two durations in the response headers](https://raw.githubusercontent.com/ArchiveBox/django-admin-timing/main/docs/images/changelist.png)
 
@@ -48,11 +49,9 @@ flowchart LR
     A["Staff request"] --> B["Prepare view"] --> C["Render template"] --> D["Server-Timing header"]
 ```
 
-Ordinary requests keep their usual headers.
-
 ![An ordinary signed-in Groups request returns the standard Django response headers](https://raw.githubusercontent.com/ArchiveBox/django-admin-timing/main/docs/images/plain.png)
 
-For a scripted request with an authenticated session, send `X-Admin-Timing: 1`.
+**Authenticated requests** · `X-Admin-Timing: 1`
 
 ![A curl request enables timing on the Add group form with a request header](https://raw.githubusercontent.com/ArchiveBox/django-admin-timing/main/docs/images/add.png)
 
